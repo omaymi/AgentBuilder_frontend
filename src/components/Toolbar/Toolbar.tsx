@@ -125,25 +125,32 @@ export const Toolbar = ({ onReviewClick, agentId }: ToolbarProps) => {
     URL.revokeObjectURL(url);
   };
 
-  const handleLogout = () => {
-    if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_info');
-      sessionStorage.removeItem('auth_token');
-      navigate('/login');
-    }
+  const handleExportWorkflow = () => {
+    const workflow = {
+      nodes,
+      edges,
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(workflow, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `workflow_${new Date().getTime()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
+
 
   return (
     <div className="h-16 bg-white border-b border-gray-200 px-4 flex items-center justify-between">
 
-      {/* Actions */}
+      {/* Actions Left */}
       <div className="flex items-center gap-2">
 
         {/* BOUTON REVIEW & TEST (Ouvre le chat) */}
         <button
           onClick={onReviewClick}
-          className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm font-medium mr-2"
+          className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2.5 rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm font-medium"
         >
           <Play size={16} />
           Review & Test
@@ -153,55 +160,47 @@ export const Toolbar = ({ onReviewClick, agentId }: ToolbarProps) => {
 
         <button
           onClick={handleSave}
-          className="flex items-center gap-2 px-3 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors text-sm font-medium"
           title="Sauvegarder"
         >
-          <Save size={14} />
+          <Save size={16} />
           Sauvegarder
         </button>
 
         <button
-          onClick={handleLoad}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-          title="Charger"
-        >
-          <FolderOpen size={16} />
-          Charger
-        </button>
-
-        <button
-          onClick={handleExport}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-          title="Exporter en Python"
-        >
-          <Download size={16} />
-          Export Python
-        </button>
-
-        <button
           onClick={handleClear}
-          className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium"
           title="Effacer tout"
         >
           <Trash2 size={16} />
+          Effacer
         </button>
 
-        <div className="w-px h-8 bg-gray-300 mx-2" />
-
-        {/* Logout Button */}
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors"
-          title="Déconnexion"
-        >
-          <LogOut size={16} />
-          Déconnexion
-        </button>
-
-        <div className="text-xs text-gray-600 bg-gray-50 px-3 py-2 rounded-lg flex items-center">
-          <Info size={14} className="mr-1" />
+        <div className="text-xs text-gray-600 bg-gray-50 px-4 py-2.5 rounded-lg flex items-center font-medium">
+          <Info size={16} className="mr-2" />
           {nodes.length} nodes • {edges.length} connexions
         </div>
+      </div>
+
+      {/* Actions Right */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={handleLoad}
+          className="flex items-center gap-2 px-4 py-2.5 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
+          title="Charger"
+        >
+          <FolderOpen size={16} />
+          Charger Workflow
+        </button>
+
+        <button
+          onClick={handleExportWorkflow}
+          className="flex items-center gap-2 px-4 py-2.5 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
+          title="Exporter Workflow en JSON"
+        >
+          <Download size={16} />
+          Export Workflow
+        </button>
       </div>
     </div>
   );

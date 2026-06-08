@@ -113,8 +113,8 @@ export const LoginPage = () => {
 
             {/* Hero Text */}
             <h1 className="text-4xl font-black text-white mb-4 leading-[1.1]">
-              Be a Part of<br />
-              Something <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">Beautiful</span>
+              Faites partie de<br />
+              quelque chose de <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">Magnifique</span>
             </h1>
 
             <p className="text-lg text-gray-200 mb-10 leading-relaxed min-h-[80px]">
@@ -155,7 +155,7 @@ export const LoginPage = () => {
             </div>
 
             <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-white mb-3">Welcome Back</h2>
+              <h2 className="text-3xl font-bold text-white mb-3">Bienvenue</h2>
               <p className="text-gray-400">Connectez-vous pour continuer</p>
             </div>
 

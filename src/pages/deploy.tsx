@@ -15,6 +15,7 @@ import {
     AlertCircle,
     CheckCircle2,
 } from 'lucide-react';
+import robotIcon from '../assets/Cartoon Style Robot.jpg';
 
 // ─────────────────────────────────────────────
 // Types
@@ -88,8 +89,9 @@ export const DeployPage = () => {
 
     return (
         <div style={{
-            minHeight: '100vh',
+            minHeight: '130vh',
             background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)',
+            backgroundSize: '100% 100%',
             color: 'white',
             fontFamily: "'Inter', sans-serif",
             display: 'flex',
@@ -123,14 +125,16 @@ export const DeployPage = () => {
                     <ChevronLeft size={16} /> Retour
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{
-                        width: '36px', height: '36px',
-                        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                        borderRadius: '10px',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
-                        <Rocket size={18} />
-                    </div>
+                    <img
+                        src={robotIcon}
+                        alt="Robot"
+                        style={{
+                            width: '36px',
+                            height: '36px',
+                            borderRadius: '10px',
+                            objectFit: 'cover',
+                        }}
+                    />
                     <div>
                         <h1 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>Publier l'Agent</h1>
                         <p style={{ fontSize: '12px', color: '#94a3b8', margin: 0 }}>{config.agentName}</p>
@@ -276,17 +280,6 @@ export const DeployPage = () => {
                                     />
                                 </Field>
 
-                                <Field label="Région de déploiement">
-                                    <select
-                                        value={config.region}
-                                        onChange={(e) => setConfig({ ...config, region: e.target.value })}
-                                        style={inputStyle}
-                                    >
-                                        <option value="eu-west-1">🇪🇺 Europe Ouest (Paris)</option>
-                                        <option value="us-east-1">🇺🇸 USA Est (Virginie)</option>
-                                        <option value="ap-southeast-1">🌏 Asie Pacifique (Singapour)</option>
-                                    </select>
-                                </Field>
                             </Card>
 
                             {/* Aperçu endpoint */}

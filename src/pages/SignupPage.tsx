@@ -48,8 +48,8 @@ export const SignupPage = () => {
       const result = await signup(formData.name, formData.email, formData.password);
 
       if (result.success) {
-        // Succès ! On redirige vers le login
-        navigate('/login');
+        // Succès ! On redirige vers la home (l'utilisateur est maintenant connecté)
+        navigate('/');
       } else {
         // Le backend a renvoyé une erreur (ex: email déjà utilisé)
         setError(result.error || "Erreur lors de l'inscription");
@@ -85,9 +85,9 @@ export const SignupPage = () => {
               <span className="text-3xl font-extrabold text-white tracking-tight">Agent Builder</span>
             </div>
 
-            <h1 className="text-6xl font-black text-white mb-8 leading-[1.1]">
-              Start Your<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">Journey</span> Today
+            <h1 className="text-5xl font-black text-white mb-8 leading-[1.1]">
+              Commencez votre<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">Parcours</span> Aujourd'hui
             </h1>
 
             <p className="text-xl text-gray-200 mb-10 leading-relaxed min-h-[80px]">
@@ -118,8 +118,8 @@ export const SignupPage = () => {
             </div>
 
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-white mb-2">Create Account</h2>
-              <p className="text-gray-400">Start building amazing AI agents</p>
+              <h2 className="text-3xl font-bold text-white mb-2">Créer un Compte</h2>
+              <p className="text-gray-400">Commencez à créer des agents IA incroyables</p>
             </div>
 
             {error && (
@@ -131,7 +131,7 @@ export const SignupPage = () => {
             <form onSubmit={handleSignup} className="space-y-4">
               {/* Full Name */}
               <div className="space-y-1">
-                <label className="text-sm font-medium text-gray-300 ml-1">Full Name</label>
+                <label className="text-sm font-medium text-gray-300 ml-1">Nom complet</label>
                 <div className="relative">
                   <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                   <input
@@ -140,7 +140,7 @@ export const SignupPage = () => {
                     value={formData.name}
                     onChange={handleChange}
                     className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 transition-all"
-                    placeholder="John Doe"
+                    placeholder="Jean Dupont"
                     required
                   />
                 </div>
@@ -157,7 +157,7 @@ export const SignupPage = () => {
                     value={formData.email}
                     onChange={handleChange}
                     className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 transition-all"
-                    placeholder="john@example.com"
+                    placeholder="jean@exemple.com"
                     required
                   />
                 </div>
@@ -166,7 +166,7 @@ export const SignupPage = () => {
               {/* Passwords (Grid for Desktop) */}
               <div className="grid grid-cols-1 gap-4">
                 <div className="space-y-1">
-                  <label className="text-sm font-medium text-gray-300 ml-1">Password</label>
+                  <label className="text-sm font-medium text-gray-300 ml-1">Mot de passe</label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                     <input
@@ -185,7 +185,7 @@ export const SignupPage = () => {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-sm font-medium text-gray-300 ml-1">Confirm Password</label>
+                  <label className="text-sm font-medium text-gray-300 ml-1">Confirmer le mot de passe</label>
                   <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
                     <input
@@ -213,7 +213,7 @@ export const SignupPage = () => {
                   className="w-4 h-4 mt-1 rounded border-white/20 bg-white/5 text-yellow-500 focus:ring-0"
                 />
                 <span className="ml-3 text-xs text-gray-400 group-hover:text-gray-200 transition-colors">
-                  I agree to the <span className="text-yellow-500">Terms of Service</span> and <span className="text-yellow-500">Privacy Policy</span>
+                  J'accepte les <span className="text-yellow-500">Conditions d'utilisation</span> et la <span className="text-yellow-500">Politique de confidentialité</span>
                 </span>
               </label>
 
@@ -223,15 +223,15 @@ export const SignupPage = () => {
                 disabled={isLoading}
                 className="w-full mt-4 py-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-orange-500/20 disabled:opacity-50"
               >
-                {isLoading ? "Creating account..." : "Create Account"}
+                {isLoading ? "Création du compte..." : "Créer un Compte"}
               </button>
             </form>
 
             <div className="mt-8 text-center">
               <p className="text-gray-400 text-sm">
-                Already have an account?{' '}
+                Vous avez déjà un compte ?{' '}
                 <button onClick={() => navigate('/login')} className="text-white font-bold hover:underline">
-                  Sign in
+                  Se connecter
                 </button>
               </p>
             </div>

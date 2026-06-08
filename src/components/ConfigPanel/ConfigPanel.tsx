@@ -45,24 +45,7 @@ export const ConfigPanel = () => {
   }, [handleMouseMove, stopResizing]);
 
   if (!selectedNode) {
-    return (
-      <div
-        style={{ width: panelWidth }}
-        className="bg-white border-l border-gray-200 flex items-center justify-center relative transition-colors"
-      >
-        <div
-          onMouseDown={startResizing}
-          className="absolute left-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-primary-400/30 transition-colors z-50 group"
-          title="Redimensionner"
-        >
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-8 bg-gray-300 rounded-full group-hover:bg-primary-500 transition-colors" />
-        </div>
-        <div className="text-center text-gray-400 p-8">
-          <div className="text-4xl mb-2">⚙️</div>
-          <p className="text-sm">Sélectionnez un node pour le configurer</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const template = nodeTemplates.find(t => t.type === selectedNode.data.type);
@@ -82,6 +65,14 @@ export const ConfigPanel = () => {
       ...selectedNode.data,
       label: value
     });
+  };
+
+  const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>, fieldName: string) => {
+    const textarea = e.target;
+    handleConfigChange(fieldName, textarea.value);
+    // Auto-expand textarea
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 400) + 'px';
   };
 
   return (
@@ -178,10 +169,10 @@ export const ConfigPanel = () => {
               {field.type === 'textarea' && (
                 <textarea
                   value={selectedNode.data.config[field.name] || ''}
-                  onChange={(e) => handleConfigChange(field.name, e.target.value)}
+                  onChange={(e) => handleTextareaChange(e, field.name)}
                   placeholder={field.placeholder}
-                  rows={4}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all resize-none"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all resize-none overflow-hidden"
+                  style={{ minHeight: '100px' }}
                 />
               )}
 
@@ -245,25 +236,7 @@ export const ConfigPanel = () => {
         </div>
       </div>
 
-      {/* Node Info */}
-      <div className="p-4 border-t border-gray-100 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-        <div className="text-[11px] text-gray-500">
-          {/* <div className="flex items-center gap-2 font-bold mb-3 text-gray-400 uppercase tracking-widest">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-            Metadonnées
-          </div> */}
-          <div className="grid grid-cols-2 gap-2">
-            <div className="p-2 bg-gray-50 rounded-lg border border-gray-100">
-              <div className="text-[9px] font-bold text-gray-400 uppercase">Référence ID</div>
-              <div className="font-mono text-[10px] truncate">{selectedNode.id}</div>
-            </div>
-            <div className="p-2 bg-gray-50 rounded-lg border border-gray-100">
-              <div className="text-[9px] font-bold text-gray-400 uppercase">Architecture</div>
-              <div className="font-semibold text-gray-900 truncate">{template?.label}</div>
-            </div>
-          </div>
-        </div>
-      </div>
+
     </div>
   );
 };

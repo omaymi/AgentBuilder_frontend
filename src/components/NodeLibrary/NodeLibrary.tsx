@@ -36,6 +36,8 @@ export const NodeLibrary = () => {
         display: 'flex',
         flexDirection: 'column',
         pointerEvents: 'none',
+        overflow: 'hidden',
+        width: '100%',
       }}
     >
       {/* Toggle Button */}
@@ -86,8 +88,9 @@ export const NodeLibrary = () => {
       {/* Sliding Panel */}
       <div
         style={{
-          maxHeight: isOpen ? '200px' : '0px',
-          overflow: 'hidden',
+          maxHeight: isOpen ? '400px' : '0px',
+          overflowY: 'auto',    /* Permet le défilement haut-bas si jamais le nombre de nodes grandit */
+          overflowX: 'hidden',  /* Bloque strictement le défilement gauche-droite */
           transition: 'max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
           pointerEvents: isOpen ? 'auto' : 'none',
           background: 'linear-gradient(180deg, #f8fafc, #ffffff)',
@@ -107,22 +110,22 @@ export const NodeLibrary = () => {
             color: '#94a3b8',
           }}
         >
-          <span>Glissez ou cliquez pour ajouter au canvas</span>
+          <span>Cliquez pour ajouter au canvas</span>
           <span>
             📊 <strong>{nodes.length}</strong> nodes sur le canvas
           </span>
         </div>
 
-        {/* Horizontal scrollable node list */}
+        {/* Grid node list */}
         <div
           style={{
             display: 'flex',
             flexDirection: 'row',
+            flexWrap: 'wrap',
             gap: '10px',
-            overflowX: 'auto',
             padding: '12px 20px',
-            scrollbarWidth: 'thin',
-            scrollbarColor: '#cbd5e1 transparent',
+            justifyContent: 'flex-start',
+            overflow: 'visible',
           }}
         >
           {nodeTemplates.map((template) => (
@@ -131,7 +134,6 @@ export const NodeLibrary = () => {
               onClick={() => handleAddNode(template)}
               title={template.description}
               style={{
-                flexShrink: 0,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
