@@ -1,18 +1,13 @@
 import type { NodeTemplate } from '../types';
-import lien from '../assets/lien.png';
-import search from '../assets/search-engine-optimization.png';
-import monde from '../assets/monde.png';
-import tool from '../assets/en-construction.png';
-import conditional from '../assets/structure.png';
-import humanInput from '../assets/robinet.png';
+import { BrainCircuit, Database, Globe, Wrench, GitBranch, UserCircle2 } from 'lucide-react';
 
 export const nodeTemplates: NodeTemplate[] = [
   {
     type: 'llm',
     label: 'LLM Call',
     description: 'Appeler un modèle de langage (Qwen ,GPT, etc.)',
-    icon: lien,
-    color: '#db8d06ff',
+    icon: BrainCircuit,
+    color: '#10b981',
     defaultConfig: {
       model: 'Qwen2.5-7B-Instruct',
       temperature: 0.7,
@@ -61,8 +56,8 @@ export const nodeTemplates: NodeTemplate[] = [
     type: 'vectorSearch',
     label: 'Vector Search',
     description: 'Recherche sémantique dans une base vectorielle',
-    icon: search,
-    color: '#db8d06ff',
+    icon: Database,
+    color: '#10b981',
     defaultConfig: {
       collection: '',
       topK: 5,
@@ -100,10 +95,10 @@ export const nodeTemplates: NodeTemplate[] = [
     type: 'webSearch',
     label: 'Web Search',
     description: 'Recherche sur le web',
-    icon: monde,
-    color: '#db8d06ff',
+    icon: Globe,
+    color: '#10b981',
     defaultConfig: {
-      engine: 'google',
+      engine: 'Tavily',
       maxResults: 5,
     },
     configSchema: [
@@ -111,11 +106,9 @@ export const nodeTemplates: NodeTemplate[] = [
         name: 'engine',
         label: 'Moteur de recherche',
         type: 'select',
-        defaultValue: 'google',
+        defaultValue: 'Tavily',
         options: [
-          { value: 'google', label: 'Google' },
-          { value: 'bing', label: 'Bing' },
-          { value: 'duckduckgo', label: 'DuckDuckGo' },
+          { value: 'Tavily', label: 'Tavily' },
         ],
       },
       {
@@ -130,10 +123,10 @@ export const nodeTemplates: NodeTemplate[] = [
   },
   {
     type: 'tool',
-    label: 'Tool Call',
+    label: 'Tool Call (En cours)',
     description: 'Appeler un outil ou une fonction externe',
-    icon: tool,
-    color: '#db8d06ff',
+    icon: Wrench,
+    color: '#ef4444',
     defaultConfig: {
       toolName: '',
       parameters: '{}',
@@ -157,10 +150,10 @@ export const nodeTemplates: NodeTemplate[] = [
   },
   {
     type: 'conditional',
-    label: 'Conditional',
+    label: 'Conditional (En cours)',
     description: 'Branchement conditionnel basé sur une condition',
-    icon: conditional,
-    color: '#db8d06ff',
+    icon: GitBranch,
+    color: '#ef4444',
     defaultConfig: {
       condition: '',
       operator: 'contains',
@@ -189,10 +182,10 @@ export const nodeTemplates: NodeTemplate[] = [
   },
   {
     type: 'humanInput',
-    label: 'Human Input',
+    label: 'Human Input (En cours)',
     description: 'Demander une intervention humaine',
-    icon: humanInput,
-    color: '#db8d06ff',
+    icon: UserCircle2,
+    color: '#ef4444',
     defaultConfig: {
       prompt: 'Veuillez fournir votre réponse',
       timeout: 300,

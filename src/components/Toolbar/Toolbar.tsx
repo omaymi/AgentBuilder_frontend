@@ -1,6 +1,5 @@
-import { Play, Save, FolderOpen, Trash2, Download, Info, LogOut } from 'lucide-react';
+import { Play, Save, FolderOpen, Trash2, Download } from 'lucide-react';
 import { useWorkflowStore } from '../../store/workflowStore';
-import { useNavigate } from 'react-router-dom';
 
 // 1. La fonction utilitaire génératrice de code (en dehors du composant)
 function generateLangGraphCode(nodes: any[], edges: any[]): string {
@@ -51,7 +50,6 @@ interface ToolbarProps {
 // 3. Le composant principal
 export const Toolbar = ({ onReviewClick, agentId }: ToolbarProps) => {
   const { nodes, edges, setNodes, setEdges } = useWorkflowStore();
-  const navigate = useNavigate();
 
   const handleSave = () => {
     if (!agentId) {
@@ -75,7 +73,7 @@ export const Toolbar = ({ onReviewClick, agentId }: ToolbarProps) => {
         if (!res.ok) throw new Error("Erreur de sauvegarde");
         return res.json();
       })
-      .then((data) => {
+      .then(() => {
         alert("Sauvegarde réussie !");
       })
       .catch((err) => {
@@ -125,84 +123,75 @@ export const Toolbar = ({ onReviewClick, agentId }: ToolbarProps) => {
     URL.revokeObjectURL(url);
   };
 
-  const handleLogout = () => {
-    if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('user_info');
-      sessionStorage.removeItem('auth_token');
-      navigate('/login');
-    }
-  };
-
   return (
-    <div className="h-16 bg-white border-b border-gray-200 px-4 flex items-center justify-between">
+    <div className="h-14 glass dark:glass-dark rounded-full px-4 flex items-center justify-between gap-6 transition-all shadow-2xl shadow-black/40 animate-fade-in border border-zinc-200 dark:border-zinc-700/60">
 
-      {/* Actions */}
-      <div className="flex items-center gap-2">
-
-        {/* BOUTON REVIEW & TEST (Ouvre le chat) */}
+      {/* Gauche : Boutons d'Action Principaux */}
+      <div className="flex items-center gap-1.5">
         <button
           onClick={onReviewClick}
-          className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-colors shadow-sm text-sm font-medium mr-2"
+          className="btn-shimmer group flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-amber-500 text-white rounded-full transition-all active:scale-95 text-sm font-semibold shadow-lg shadow-orange-600/30 dark:shadow-orange-500/20"
         >
-          <Play size={16} />
-          Review & Test
+          <Play size={14} className="fill-white group-hover:scale-110 transition-transform duration-300" />
+          <span>Revue & Test</span>
         </button>
-
-        <div className="w-px h-8 bg-gray-300 mx-2" />
+        <div className="w-px h-6 bg-zinc-200 dark:bg-zinc-800 mx-1.5" />
 
         <button
           onClick={handleSave}
-          className="flex items-center gap-2 px-3 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors"
+          className="group flex items-center gap-2 px-3 py-1.5 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-all active:scale-95 text-sm font-medium"
           title="Sauvegarder"
         >
-          <Save size={14} />
-          Sauvegarder
+          <Save size={16} className="group-hover:scale-110 transition-transform duration-300" />
+          <span>Sauvegarder</span>
         </button>
+      </div>
 
+      {/* Centre : Stats (Minimaliste) */}
+      <div className="hidden md:flex items-center gap-3 px-3 py-1 bg-zinc-100/50 dark:bg-zinc-900/50 rounded-full border border-zinc-200/50 dark:border-zinc-800/50 text-xs font-medium text-zinc-600 dark:text-zinc-400 shadow-inner">
+        <div className="flex items-center gap-1.5">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+          </span>
+          <span className="text-zinc-900 dark:text-zinc-100 font-bold">{nodes.length}</span> nodes
+        </div>
+        <div className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700"></div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.8)]"></span>
+          <span className="text-zinc-900 dark:text-zinc-100 font-bold">{edges.length}</span> liens
+        </div>
+      </div>
+
+      {/* Droite : Import/Export et Reset */}
+      <div className="flex items-center gap-1.5">
         <button
           onClick={handleLoad}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-          title="Charger"
+          className="flex items-center justify-center p-2 text-zinc-500 dark:text-zinc-400 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-500/10 rounded-full transition-colors group"
+          title="Charger workflow"
         >
-          <FolderOpen size={16} />
-          Charger
+          <FolderOpen size={16} className="group-hover:scale-110 transition-transform duration-300" />
         </button>
 
         <button
           onClick={handleExport}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-          title="Exporter en Python"
+          className="flex items-center justify-center p-2 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-full transition-colors group"
+          title="Exporter workflow"
         >
-          <Download size={16} />
-          Export Python
+          <Download size={16} className="group-hover:scale-110 transition-transform duration-300" />
         </button>
+
+        <div className="w-px h-5 bg-zinc-200 dark:bg-zinc-800 mx-1" />
 
         <button
           onClick={handleClear}
-          className="flex items-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors"
+          className="flex items-center justify-center p-2 text-zinc-400 dark:text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-full transition-colors group"
           title="Effacer tout"
         >
-          <Trash2 size={16} />
+          <Trash2 size={16} className="group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
         </button>
-
-        <div className="w-px h-8 bg-gray-300 mx-2" />
-
-        {/* Logout Button */}
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-red-50 hover:text-red-600 transition-colors"
-          title="Déconnexion"
-        >
-          <LogOut size={16} />
-          Déconnexion
-        </button>
-
-        <div className="text-xs text-gray-600 bg-gray-50 px-3 py-2 rounded-lg flex items-center">
-          <Info size={14} className="mr-1" />
-          {nodes.length} nodes • {edges.length} connexions
-        </div>
       </div>
+
     </div>
   );
 };

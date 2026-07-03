@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Send, Plus, MessageSquare } from 'lucide-react';
 import { useWorkflowStore } from '../../store/workflowStore';
 import { useAuth } from '../../hooks/AuthContext';
@@ -61,7 +61,9 @@ export const ChatPreview = ({ isOpen, onClose, threadId, agentId }: { isOpen: bo
     const handleSendMessage = async () => {
         if (!input.trim()) return;
 
-        const userMsg = { role: 'user', content: input };
+        const currentInput = input; // ✅ Sauvegarde AVANT de vider le state
+
+        const userMsg = { role: 'user', content: currentInput };
         setMessages(prev => [...prev, userMsg, { role: 'assistant', content: '' }]);
         setInput('');
         setIsLoading(true);
@@ -73,7 +75,7 @@ export const ChatPreview = ({ isOpen, onClose, threadId, agentId }: { isOpen: bo
                 body: JSON.stringify({
                     nodes,
                     edges,
-                    input,
+                    input: currentInput, // ✅ On envoie la vraie valeur
                     thread_id: activeThreadId,
                     user_id: user?.id,
                     agent_id: agentId ? Number(agentId) : 0

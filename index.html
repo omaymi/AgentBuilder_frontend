@@ -1,10 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>agent-builder</title>
+    <meta name="description" content="Agent Builder — Créez des agents IA intelligents avec une interface visuelle drag & drop." />
+    <title>Agent Builder — Plateforme IA Visuelle</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Dark mode flash prevention -->
+    <script>
+      (function() {
+        var theme = localStorage.getItem('pref_theme') || 'dark';
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+        document.documentElement.style.backgroundColor = theme === 'dark' ? '#09090b' : '#fafafa';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,14 +1,17 @@
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import LogoChat from '../assets/chat-noir (1).png';
 import {
     PlusIcon,
     LayoutDashboard,
     Activity,
-    CreditCard,
     Settings,
     Menu,
-    ChevronLeft
+    ChevronLeft,
+    LogOut,
+    Database,
+    Sun,
+    Moon,
 } from 'lucide-react';
 
 import AgentCreationModal from './AgentCreationModal';
@@ -19,99 +22,117 @@ export function MainLayout() {
     const navigate = useNavigate();
     const location = useLocation();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [theme, setTheme] = useState(localStorage.getItem('pref_theme') || 'dark');
+
+    useEffect(() => {
+        const handleThemeChange = () => {
+            setTheme(localStorage.getItem('pref_theme') || 'dark');
+        };
+        window.addEventListener('theme-change', handleThemeChange);
+
+        // Apply initial theme
+        const currentTheme = localStorage.getItem('pref_theme') || 'dark';
+        if (currentTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        return () => window.removeEventListener('theme-change', handleThemeChange);
+    }, []);
+
+    const toggleTheme = () => {
+        const nextTheme = theme === 'light' ? 'dark' : 'light';
+        setTheme(nextTheme);
+        localStorage.setItem('pref_theme', nextTheme);
+        if (nextTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+        window.dispatchEvent(new Event('theme-change'));
+    };
+
+    const handleLogout = () => {
+        if (window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user_info');
+            sessionStorage.removeItem('auth_token');
+            navigate('/login');
+        }
+    };
 
     return (
-        <div className="flex h-screen overflow-hidden">
-            {/* SIDEBAR */}
-            <aside
-                style={{
-                    width: isSidebarOpen ? '240px' : '72px',
-                    minWidth: isSidebarOpen ? '240px' : '72px',
-                    background: 'linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%)',
-                    color: 'white',
-                    transition: 'width 0.3s ease, min-width 0.3s ease',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    boxShadow: '4px 0 20px rgba(0,0,0,0.15)',
-                    overflow: 'hidden',
-                }}
-            >
-                {/* Brand — logo centré, titre centré, toggle séparé */}
-                <div style={{
-                    padding: '4px 1px 1px',
-                    borderBottom: '1px solid rgba(255,255,255,0.1)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '2px',
-                }}>
-                    {/* Logo centré */}
-                    <img
-                        src={LogoChat}
-                        alt="Agent"
-                        style={{
-                            width: '72px',
-                            height: '72px',
-                            borderRadius: '10px',
-                            objectFit: 'contain',
-                        }}
-                    />
+        <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950 transition-colors duration-300">
 
-                    {/* Titre centré (visible seulement quand ouvert) */}
+            {/* ─── SIDEBAR ─────────────────────────────────── */}
+            <aside
+                className={`
+                    relative flex flex-col
+                    bg-white dark:bg-zinc-900
+                    border-r border-zinc-200 dark:border-zinc-800
+                    transition-all duration-300 ease-in-out z-50
+                    shadow-xl shadow-black/5 dark:shadow-black/30
+                    ${isSidebarOpen ? 'w-64 min-w-[16rem]' : 'w-[68px] min-w-[68px]'}
+                `}
+            >
+                {/* Brand Header */}
+                <div className="flex flex-col items-center pt-5 pb-4 border-b border-zinc-100 dark:border-zinc-800/60 px-3">
+
+                    {/* Logo with animated glow */}
+                    <div className="relative group cursor-pointer" onClick={() => navigate('/Home')}>
+                        {/* Glow halo */}
+                        <div className="absolute inset-0 bg-orange-500 rounded-2xl blur-lg opacity-30 animate-glow-pulse group-hover:opacity-60 transition-opacity duration-300" />
+                        {/* Logo container */}
+                        <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center shadow-lg shadow-orange-500/30 group-hover:scale-105 transition-transform duration-300">
+                            <img
+                                src={LogoChat}
+                                alt="Agent Builder"
+                                className="w-7 h-7 object-contain brightness-0 invert"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Brand name */}
                     {isSidebarOpen && (
-                        <div style={{ textAlign: 'center' }}>
-                            <h1 style={{ fontSize: '15px', fontWeight: 700, color: '#fbbf24', whiteSpace: 'nowrap' }}>
+                        <div className="text-center mt-3 animate-fade-in">
+                            <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 tracking-tight whitespace-nowrap">
                                 Agent Builder
-                            </h1>
-                            <p style={{ fontSize: '11px', color: '#94a3b8', whiteSpace: 'nowrap', marginTop: '2px' }}>
-                                Créez vos agents intelligents
+                            </p>
+                            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 whitespace-nowrap mt-0.5 font-medium tracking-wide">
+                                Plateforme IA visuelle
                             </p>
                         </div>
                     )}
 
-                    {/* Bouton toggle — centré sur sa propre ligne */}
+                    {/* Collapse button */}
                     <button
                         onClick={() => setSidebarOpen(!isSidebarOpen)}
-                        title={isSidebarOpen ? 'Réduire' : 'Ouvrir'}
-                        style={{
-                            marginTop: '8px',
-                            marginBottom: '12px',
-                            background: 'rgba(255,255,255,0.08)',
-                            border: '1px solid rgba(255,255,255,0.12)',
-                            color: 'white',
-                            cursor: 'pointer',
-                            padding: '6px 16px',
-                            borderRadius: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontSize: '12px',
-                            transition: 'background 0.2s',
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.16)'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; }}
+                        title={isSidebarOpen ? 'Réduire le menu' : 'Ouvrir le menu'}
+                        className="mt-4 p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-orange-600 dark:hover:text-orange-400 transition-all duration-200 cursor-pointer flex items-center justify-center"
                     >
-                        {isSidebarOpen ? <ChevronLeft size={18} /> : <Menu size={18} />}
+                        {isSidebarOpen ? <ChevronLeft size={15} /> : <Menu size={15} />}
                     </button>
                 </div>
 
-                {/* Nav */}
-                <nav style={{ flex: 1, padding: '12px 8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                {/* Navigation */}
+                <nav className="flex-1 px-2 py-4 flex flex-col gap-0.5 overflow-y-auto">
+
                     <NavItem
-                        icon={<LayoutDashboard size={18} />}
+                        icon={<LayoutDashboard size={17} />}
                         label="Mes Agents"
                         isOpen={isSidebarOpen}
-                        active={location.pathname === '/Home'}
+                        active={location.pathname === '/Home' || location.pathname === '/'}
                         onClick={() => navigate('/Home')}
                     />
 
+                    {/* CTA: Create Agent */}
                     <NavItem
-                        icon={<PlusIcon size={18} />}
-                        label="Créer Agent"
+                        icon={<PlusIcon size={17} />}
+                        label="Créer un Agent"
                         isOpen={isSidebarOpen}
-                        // active={location.pathname === '/BuilderWorkspace'}
-                        // onClick={() => navigate('/BuilderWorkspace')}
                         onClick={() => setIsModalOpen(true)}
+                        highlight={true}
                     />
 
                     <AgentCreationModal
@@ -119,43 +140,167 @@ export function MainLayout() {
                         onClose={() => setIsModalOpen(false)}
                     />
 
-                    <NavItem icon={<Activity size={18} />} label="Monitoring" isOpen={isSidebarOpen} onClick={() => navigate('/monitoring')} />
-                    <NavItem icon={<CreditCard size={18} />} label="Billing" isOpen={isSidebarOpen} onClick={() => navigate('/billing')} />
-                    <NavItem icon={<Settings size={18} />} label="Settings" isOpen={isSidebarOpen} onClick={() => navigate('/settings')} />
+                    {/* Section label */}
+                    {isSidebarOpen && (
+                        <div className="px-3 pt-5 pb-2">
+                            <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-600 uppercase tracking-widest">
+                                Espace de travail
+                            </span>
+                        </div>
+                    )}
+                    {!isSidebarOpen && <div className="my-2 mx-2 h-px bg-zinc-200 dark:bg-zinc-800" />}
+
+                    <NavItem
+                        icon={<Database size={17} />}
+                        label="Données"
+                        isOpen={isSidebarOpen}
+                        active={location.pathname.startsWith('/data')}
+                        onClick={() => navigate('/data')}
+                    />
+                    <NavItem
+                        icon={<Activity size={17} />}
+                        label="Monitoring"
+                        isOpen={isSidebarOpen}
+                        active={location.pathname.startsWith('/monitoring')}
+                        onClick={() => navigate('/monitoring')}
+                    />
+                    <NavItem
+                        icon={<Settings size={17} />}
+                        label="Paramètres"
+                        isOpen={isSidebarOpen}
+                        active={location.pathname.startsWith('/settings')}
+                        onClick={() => navigate('/settings')}
+                    />
                 </nav>
+
+                {/* Footer */}
+                <div className="p-2 border-t border-zinc-100 dark:border-zinc-800/60 flex flex-col gap-0.5">
+                    {/* Theme toggle */}
+                    <button
+                        onClick={toggleTheme}
+                        title={isSidebarOpen ? 'Changer de thème' : (theme === 'light' ? 'Mode sombre' : 'Mode clair')}
+                        className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 text-sm font-medium cursor-pointer group"
+                    >
+                        <span className="flex-shrink-0 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
+                            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                        </span>
+                        {isSidebarOpen && (
+                            <span className="truncate">
+                                {theme === 'light' ? 'Mode Sombre' : 'Mode Clair'}
+                            </span>
+                        )}
+                    </button>
+
+                    {/* Logout */}
+                    <button
+                        onClick={handleLogout}
+                        title={!isSidebarOpen ? 'Déconnexion' : undefined}
+                        className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-zinc-400 dark:text-zinc-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-all duration-200 text-sm font-medium cursor-pointer group"
+                    >
+                        <span className="flex-shrink-0 group-hover:scale-110 group-hover:-translate-x-0.5 transition-transform duration-200">
+                            <LogOut size={16} />
+                        </span>
+                        {isSidebarOpen && <span className="truncate">Déconnexion</span>}
+                    </button>
+                </div>
             </aside>
 
-            {/* Main content */}
-            <main style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+            {/* ─── MAIN CONTENT ────────────────────────────── */}
+            <main className="flex-1 overflow-auto flex flex-col relative bg-zinc-50 dark:bg-zinc-950">
                 <Outlet />
             </main>
         </div>
     );
 }
 
-// Nav item component
-const NavItem = ({ icon, label, isOpen, active = false, onClick }: any) => (
-    <div
-        onClick={onClick}
-        title={!isOpen ? label : undefined}
-        style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '10px 12px',
-            borderRadius: '10px',
-            cursor: onClick ? 'pointer' : 'default',
-            transition: 'all 0.15s ease',
-            background: active ? 'linear-gradient(135deg, #3b82f6, #2563eb)' : 'transparent',
-            color: active ? 'white' : '#94a3b8',
-            fontWeight: active ? 600 : 400,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-        }}
-        onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = 'white'; }}
-        onMouseLeave={(e) => { if (!active) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#94a3b8'; } }}
-    >
-        <span style={{ flexShrink: 0 }}>{icon}</span>
-        {isOpen && <span style={{ fontSize: '13px' }}>{label}</span>}
-    </div>
-);
+/* ─── NavItem Component ──────────────────────────────────────── */
+const NavItem = ({
+    icon,
+    label,
+    isOpen,
+    active = false,
+    onClick,
+    highlight = false,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    isOpen: boolean;
+    active?: boolean;
+    onClick?: () => void;
+    highlight?: boolean;
+}) => {
+
+    // Highlight: CTA button (Create Agent)
+    if (highlight) {
+        return (
+            <div
+                onClick={onClick}
+                title={!isOpen ? label : undefined}
+                className={`
+                    btn-shimmer group flex items-center gap-3 cursor-pointer
+                    text-sm font-semibold text-white whitespace-nowrap overflow-hidden
+                    rounded-xl transition-all duration-200
+                    bg-gradient-to-r from-orange-600 to-orange-500
+                    hover:from-orange-500 hover:to-amber-500
+                    shadow-lg shadow-orange-600/20 hover:shadow-orange-500/35
+                    hover:-translate-y-0.5
+                    mx-1 my-1
+                    ${isOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center'}
+                `}
+            >
+                <span className="flex-shrink-0 group-hover:scale-110 transition-transform duration-200">
+                    {icon}
+                </span>
+                {isOpen && <span className="truncate">{label}</span>}
+            </div>
+        );
+    }
+
+    // Active state
+    if (active) {
+        return (
+            <div
+                onClick={onClick}
+                title={!isOpen ? label : undefined}
+                className={`
+                    relative group flex items-center gap-3 cursor-pointer
+                    text-sm font-semibold whitespace-nowrap overflow-hidden
+                    rounded-xl transition-all duration-200
+                    bg-orange-50 dark:bg-orange-500/10
+                    text-orange-600 dark:text-orange-400
+                    border border-orange-200/60 dark:border-orange-500/20
+                    ${isOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center'}
+                `}
+            >
+                {/* Left accent bar */}
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-3/5 bg-orange-500 rounded-r-full shadow-[0_0_8px_rgba(249,115,22,0.7)]" />
+                <span className="flex-shrink-0 ml-0.5">
+                    {icon}
+                </span>
+                {isOpen && <span className="truncate">{label}</span>}
+            </div>
+        );
+    }
+
+    // Default state
+    return (
+        <div
+            onClick={onClick}
+            title={!isOpen ? label : undefined}
+            className={`
+                group flex items-center gap-3 cursor-pointer
+                text-sm font-medium whitespace-nowrap overflow-hidden
+                rounded-xl transition-all duration-200
+                text-zinc-500 dark:text-zinc-400
+                hover:text-zinc-900 dark:hover:text-zinc-100
+                hover:bg-zinc-100 dark:hover:bg-zinc-800/80
+                ${isOpen ? 'px-3 py-2.5' : 'px-0 py-2.5 justify-center'}
+            `}
+        >
+            <span className="flex-shrink-0 group-hover:text-orange-500 dark:group-hover:text-orange-400 group-hover:scale-110 transition-all duration-200">
+                {icon}
+            </span>
+            {isOpen && <span className="truncate">{label}</span>}
+        </div>
+    );
+};

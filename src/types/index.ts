@@ -18,7 +18,7 @@ export interface NodeTemplate {
   type: NodeType;
   label: string;
   description: string;
-  icon: string;
+  icon: any;
   color: string;
   defaultConfig: Record<string, any>;
   configSchema: ConfigField[];

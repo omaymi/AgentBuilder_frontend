@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+﻿import { useCallback } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -39,7 +39,7 @@ export const Canvas = () => {
   }, [setSelectedNode]);
 
   return (
-    <div className="flex-1 h-full">
+    <div className="flex-1 h-full w-full">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -50,15 +50,24 @@ export const Canvas = () => {
         onPaneClick={onPaneClick}
         nodeTypes={nodeTypes}
         fitView
-        className="bg-gray-50"
+        className="bg-transparent"
       >
-        <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-        <Controls />
+        <Background 
+          variant={BackgroundVariant.Dots} 
+          gap={16} 
+          size={1.5} 
+          color="#cbd5e1" 
+        />
+        <Controls 
+          className="bg-white/80 backdrop-blur-sm border-slate-200 shadow-sm rounded-lg overflow-hidden" 
+        />
         <MiniMap
           nodeColor={(node) => {
             const template = nodeTemplates.find((t: any) => t.type === node.data.type);
             return template?.color || '#cbd5e1';
           }}
+          maskColor="rgba(248, 250, 252, 0.7)"
+          className="bg-white/80 backdrop-blur-sm border-slate-200 shadow-sm rounded-xl"
         />
       </ReactFlow>
     </div>

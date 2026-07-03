@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { MonitoringPage } from './pages/MonitoringPage';
 import { BienvenuePage } from './pages/bienvenue';
+import { DataManagementPage } from './pages/DataManagementPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 // 1. Imports de tes composants existants
 import { Toolbar } from './components/Toolbar/Toolbar';
@@ -27,14 +29,17 @@ function BuilderWorkspace() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [threadId] = useState(() => crypto.randomUUID());
   const [loading, setLoading] = useState(true);
-  const { setNodes, setEdges } = useWorkflowStore();
+  const { setNodes, setEdges, selectedNode } = useWorkflowStore();
 
   useEffect(() => {
     // 1. Reset immédiat pour éviter l'affichage de l'agent précédent
     console.log("🛠️ Workspace: changement d'agent détecté ->", agentId);
-    setNodes([]);
-    setEdges([]);
-    setLoading(true);
+    // faire le reset de façon asynchrone pour éviter les rendus en cascade
+    setTimeout(() => {
+      setNodes([]);
+      setEdges([]);
+      setLoading(true);
+    }, 0);
 
     if (agentId) {
       console.log(`📡 Chargement des données pour l'agent ${agentId}...`);
@@ -57,31 +62,57 @@ function BuilderWorkspace() {
         });
     } else {
       console.log("Pas d'agentId, démarrage avec un workspace vide.");
-      setLoading(false);
+      setTimeout(() => setLoading(false), 0);
     }
   }, [agentId, setNodes, setEdges]);
 
   if (loading) {
-    return <div className="h-screen w-screen flex items-center justify-center bg-gray-100">Chargement de l'espace de travail...</div>;
+    return (
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#09090b] text-white">
+        <div className="relative w-16 h-16 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border-t-2 border-orange-500 animate-spin"></div>
+          <div className="absolute inset-2 rounded-full border-r-2 border-amber-400 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
+        </div>
+        <div className="mt-6 text-zinc-400 font-medium animate-pulse tracking-wide">Chargement de l'espace de travail...</div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-gray-100">
-      {/* Top toolbar : On lui passe la fonction pour ouvrir le chat */}
-      <Toolbar onReviewClick={() => setIsChatOpen(true)} agentId={agentId} />
+    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 font-sans">
+      
+      {/* Panneau Latéral Gauche : Bibliothèque */}
+      <NodeLibrary />
 
-      {/* Main content area */}
-      <div className="flex flex-1 overflow-hidden relative">
-        <Canvas />
+      {/* Zone Principale : Canvas au fond, Toolbar flottante au-dessus */}
+      <div className="flex-1 relative h-full w-full overflow-hidden">
+        
+        {/* Toolbar Flottante (Absolute Center Top) */}
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50">
+          <Toolbar onReviewClick={() => setIsChatOpen(true)} agentId={agentId} />
+        </div>
+
+        {/* Le Canvas prend toute la place */}
+        <div className="absolute inset-0">
+          <Canvas />
+        </div>
+
+        {/* Chat Preview (Flottant) */}
         <ChatPreview
           isOpen={isChatOpen}
           onClose={() => setIsChatOpen(false)}
           threadId={threadId}
           agentId={agentId || ""}
         />
-        <ConfigPanel />
-        <NodeLibrary />
       </div>
+
+      {/* Modale de Configuration (affichée par dessus tout) */}
+      {selectedNode && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm">
+          <ConfigPanel />
+        </div>
+      )}
+      
     </div>
   );
 }
@@ -95,8 +126,11 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   // Pendant qu'on vérifie si le token est valide dans le localStorage
   if (isLoading) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-black text-white">
-        Chargement...
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#09090b] text-white">
+        <div className="relative w-12 h-12 flex items-center justify-center mb-4">
+          <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-amber-400 rounded-xl shadow-[0_0_20px_rgba(249,115,22,0.4)] animate-pulse" />
+        </div>
+        <div className="text-zinc-500 text-sm font-medium">Authentification...</div>
       </div>
     );
   }
@@ -125,6 +159,8 @@ function App() {
 
           <Route element={<MainLayout />}>
             <Route path="/monitoring/:agentId?" element={<MonitoringPage />} />
+            <Route path="/data" element={<ProtectedRoute><DataManagementPage /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
             <Route
               path="/BuilderWorkspace/:agentId?"
               element={

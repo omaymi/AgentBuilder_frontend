@@ -1,73 +1,41 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-/* la barre a droite */
+import { useState, useEffect } from 'react';
 import { useWorkflowStore } from '../../store/workflowStore';
 import { nodeTemplates } from '../../nodes/templates';
-import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Settings2, Database, Zap, Clock, Layers } from 'lucide-react';
 
 export const ConfigPanel = () => {
   const { selectedNode, updateNode, setSelectedNode } = useWorkflowStore();
-  const [panelWidth, setPanelWidth] = useState(384); // Default 384px (w-96)
-  const isResizing = useRef(false);
+  
+  const [existingCollections, setExistingCollections] = useState<string[]>([]);
+  const [selectedCollectionOption, setSelectedCollectionOption] = useState<string>('');
+  const [retrievalMethod, setRetrievalMethod] = useState<string>('bge_reranker');
 
-  const startResizing = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    isResizing.current = true;
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', stopResizing);
-    document.body.style.cursor = 'col-resize';
-  }, []);
-
-  const stopResizing = useCallback(() => {
-    isResizing.current = false;
-    document.removeEventListener('mousemove', handleMouseMove);
-    document.removeEventListener('mouseup', stopResizing);
-    document.body.style.cursor = 'default';
-  }, []);
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!isResizing.current) return;
-
-    // Calculate new width: window width - mouse X position
-    const newWidth = window.innerWidth - e.clientX;
-
-    // Constraints
-    if (newWidth >= 300 && newWidth <= 800) {
-      setPanelWidth(newWidth);
-    }
-  }, []);
-
-  // Clean up
   useEffect(() => {
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', stopResizing);
-    };
-  }, [handleMouseMove, stopResizing]);
+    if (selectedNode?.data.type === 'vectorSearch') {
+      fetch('http://localhost:8000/api/vectors/collections')
+        .then(res => res.json())
+        .then(data => {
+          setExistingCollections(data.collections || []);
+          if (selectedNode.data.config?.collection) {
+            setSelectedCollectionOption(selectedNode.data.config.collection);
+          } else if (data.collections && data.collections.length > 0) {
+            setSelectedCollectionOption(data.collections[0]);
+            handleConfigChange('collection', data.collections[0]);
+          }
+          // Restore saved retrieval method
+          if (selectedNode.data.config?.retrievalMethod) {
+            setRetrievalMethod(selectedNode.data.config.retrievalMethod);
+          }
+        })
+        .catch(err => console.error('Erreur chargement collections', err));
+    }
+  }, [selectedNode?.data.type]);
 
-  if (!selectedNode) {
-    return (
-      <div
-        style={{ width: panelWidth }}
-        className="bg-white border-l border-gray-200 flex items-center justify-center relative transition-colors"
-      >
-        <div
-          onMouseDown={startResizing}
-          className="absolute left-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-primary-400/30 transition-colors z-50 group"
-          title="Redimensionner"
-        >
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-8 bg-gray-300 rounded-full group-hover:bg-primary-500 transition-colors" />
-        </div>
-        <div className="text-center text-gray-400 p-8">
-          <div className="text-4xl mb-2">⚙️</div>
-          <p className="text-sm">Sélectionnez un node pour le configurer</p>
-        </div>
-      </div>
-    );
-  }
+  if (!selectedNode) return null;
 
   const template = nodeTemplates.find(t => t.type === selectedNode.data.type);
 
-  const handleConfigChange = (fieldName: string, value: any) => {
+  const handleConfigChange = (fieldName: string, value: unknown) => {
     updateNode(selectedNode.id, {
       ...selectedNode.data,
       config: {
@@ -84,70 +52,193 @@ export const ConfigPanel = () => {
     });
   };
 
-  return (
-    <div
-      style={{ width: panelWidth }}
-      className="bg-white border-l border-gray-200 overflow-y-auto relative flex flex-col h-full shadow-xl"
-    >
-      {/* Resize Handle */}
-      <div
-        onMouseDown={startResizing}
-        className="absolute left-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-primary-400/30 transition-colors z-50 group"
-        title="Redimensionner"
-      >
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-0.5 h-8 bg-gray-300 rounded-full group-hover:bg-primary-500 transition-colors" />
-      </div>
+  const handleCollectionOptionChange = (val: string) => {
+    setSelectedCollectionOption(val);
+    handleConfigChange('collection', val);
+  };
 
+  const handleRetrievalMethodChange = (method: string) => {
+    setRetrievalMethod(method);
+    handleConfigChange('retrievalMethod', method);
+  };
+
+
+
+  // Empêcher la fermeture quand on clique dans la modale
+  const handleModalClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
+  return (
+    <div 
+      className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200"
+      onClick={handleModalClick}
+    >
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50/80 backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-gray-200 shadow-sm transition-transform hover:scale-105">
+      <div className="p-5 border-b border-slate-100 bg-white sticky top-0 z-10 flex items-start justify-between">
+        <div className="flex items-center gap-4">
+          <div 
+            className="w-12 h-12 flex items-center justify-center rounded-xl border shadow-sm"
+            style={{ 
+              backgroundColor: `${template?.color || '#cbd5e1'}15`, 
+              borderColor: `${template?.color || '#cbd5e1'}30`,
+              color: template?.color || '#64748b'
+            }}
+          >
             {template?.icon && (
-              typeof template.icon === 'string' && template.icon.length <= 2 ? (
-                <span className="text-2xl">{template.icon}</span>
-              ) : (
-                <img src={template.icon} alt="" className="w-7 h-7 object-contain" />
-              )
+              <template.icon size={24} strokeWidth={2.5} />
             )}
           </div>
           <div>
-            <h3 className="font-bold text-gray-900 leading-tight">Configuration</h3>
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold">
+            <h3 className="font-bold text-slate-800 text-lg leading-none mb-1">Configuration</h3>
+            <p className="text-xs text-slate-500 font-medium flex items-center gap-1">
+              <Settings2 size={12} />
               {template?.label || 'Node'}
             </p>
           </div>
         </div>
         <button
           onClick={() => setSelectedNode(null)}
-          className="p-1.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-400 hover:text-red-500"
+          className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-700"
         >
           <X size={20} />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
-        {/* Node Label */}
-        <div className="p-4 border-b border-gray-100 bg-white/50">
-          <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">
-            Nom de l'élément
+      <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200">
+        
+        {/* Nom du nœud */}
+        <div className="p-5 border-b border-slate-100 bg-slate-50/50">
+          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+            Identifiant du Nœud
           </label>
           <input
             type="text"
             value={selectedNode.data.label}
             onChange={(e) => handleLabelChange(e.target.value)}
-            className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-sm font-medium"
+            className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-sm font-medium text-slate-700 shadow-sm"
           />
         </div>
 
-        {/* Configuration Fields */}
-        <div className="p-4 space-y-6">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Paramètres de fonctionnement</h4>
-          </div>
+        {/* Section spécifique Vector Search */}
+        {selectedNode.data.type === 'vectorSearch' && (
+          <div className="p-5 border-b border-orange-100 bg-orange-50/30">
+            <h4 className="text-sm font-bold text-orange-900 mb-4 flex items-center gap-2">
+              <Database size={16} className="text-orange-600" />
+              Base de Données Vectorielle
+            </h4>
 
-          {template?.configSchema.map((field) => (
-            <div key={field.name} className="space-y-2 group">
-              <label className="block text-sm font-semibold text-gray-700 group-hover:text-primary-600 transition-colors">
+            <div className="space-y-5">
+              {/* Collection selector */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Collection à utiliser
+                </label>
+                {existingCollections.length === 0 ? (
+                  <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-700 font-medium">
+                    <span>⚠</span>
+                    Aucune collection disponible. Créez-en une depuis la page
+                    <span className="font-bold">Gestion des Données</span>.
+                  </div>
+                ) : (
+                  <select
+                    value={selectedCollectionOption}
+                    onChange={(e) => handleCollectionOptionChange(e.target.value)}
+                    className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm shadow-sm font-medium"
+                  >
+                    {existingCollections.map(col => (
+                      <option key={col} value={col}>{col}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              {/* Retrieval method */}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  Méthode de récupération
+                </label>
+                <div className="space-y-2">
+                  {[
+                    {
+                      key: 'bge_reranker',
+                      icon: <Zap size={16} />,
+                      label: 'BGE Reranker v2-m3',
+                      badge: 'Rapide',
+                      badgeColor: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+                      desc: 'Reranking neuronal léger. Bon équilibre précision / vitesse.',
+                    },
+                    {
+                      key: 'rrf',
+                      icon: <Layers size={16} />,
+                      label: 'Fusion par Rang Réciproque (RRF)',
+                      badge: 'Très précis · ~14s',
+                      badgeColor: 'bg-violet-100 text-violet-700 border-violet-200',
+                      desc: 'Combine recherche dense + sparse. Performances maximales.',
+                    },
+                    {
+                      key: 'contextual_hybrid',
+                      icon: <Clock size={16} />,
+                      label: 'Élagage contextuel hybride',
+                      badge: 'Précis & rapide',
+                      badgeColor: 'bg-blue-100 text-blue-700 border-blue-200',
+                      desc: 'Filtre les chunks par pertinence contextuelle avant renvoi.',
+                    },
+                  ].map(opt => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => handleRetrievalMethodChange(opt.key)}
+                      className={`w-full flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
+                        retrievalMethod === opt.key
+                          ? 'border-orange-400 bg-orange-50/80 shadow-sm'
+                          : 'border-slate-200 bg-white hover:border-orange-200 hover:bg-orange-50/30'
+                      }`}
+                    >
+                      {/* Radio dot */}
+                      <div className={`mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        retrievalMethod === opt.key ? 'border-orange-500' : 'border-slate-300'
+                      }`}>
+                        {retrievalMethod === opt.key && (
+                          <div className="w-2 h-2 rounded-full bg-orange-500" />
+                        )}
+                      </div>
+                      {/* Icon */}
+                      <div className={`mt-0.5 shrink-0 ${
+                        retrievalMethod === opt.key ? 'text-orange-600' : 'text-slate-400'
+                      }`}>
+                        {opt.icon}
+                      </div>
+                      {/* Text */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-slate-800">{opt.label}</span>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${opt.badgeColor}`}>
+                            {opt.badge}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{opt.desc}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Champs de configuration Standards */}
+        <div className="p-5 space-y-6">
+          <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <Settings2 size={16} className="text-slate-500" />
+            Configuration du Nœud
+          </h4>
+          
+          {template?.configSchema
+            .filter(field => !(selectedNode.data.type === 'vectorSearch' && field.name === 'collection')) // On cache le champ collection standard
+            .map((field) => (
+            <div key={field.name} className="space-y-1.5">
+              <label className="block text-sm font-medium text-slate-700">
                 {field.label}
               </label>
 
@@ -158,7 +249,7 @@ export const ConfigPanel = () => {
                   value={selectedNode.data.config[field.name] || ''}
                   onChange={(e) => handleConfigChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm transition-all shadow-sm placeholder:text-slate-400"
                 />
               )}
 
@@ -170,7 +261,7 @@ export const ConfigPanel = () => {
                   onChange={(e) => handleConfigChange(field.name, Number(e.target.value))}
                   min={field.min}
                   max={field.max}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm transition-all shadow-sm"
                 />
               )}
 
@@ -181,28 +272,40 @@ export const ConfigPanel = () => {
                   onChange={(e) => handleConfigChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
                   rows={4}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all resize-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm transition-all shadow-sm resize-y"
                 />
               )}
 
               {/* Select */}
               {field.type === 'select' && (
-                <select
-                  value={selectedNode.data.config[field.name] || field.defaultValue}
-                  onChange={(e) => handleConfigChange(field.name, e.target.value)}
-                  className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all outline-none"
-                >
-                  {field.options?.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={selectedNode.data.config[field.name] || field.defaultValue}
+                    onChange={(e) => handleConfigChange(field.name, e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 text-sm transition-all shadow-sm appearance-none"
+                  >
+                    {field.options?.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                    ▼
+                  </div>
+                </div>
               )}
 
               {/* Slider */}
               {field.type === 'slider' && (
-                <div className="space-y-3 pt-2">
+                <div className="pt-2">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-slate-400 font-mono">{(field.min || 0)}</span>
+                    <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-100">
+                      {selectedNode.data.config[field.name] || field.defaultValue}
+                    </span>
+                    <span className="text-xs text-slate-400 font-mono">{(field.max || 100)}</span>
+                  </div>
                   <input
                     type="range"
                     value={selectedNode.data.config[field.name] || field.defaultValue}
@@ -210,58 +313,32 @@ export const ConfigPanel = () => {
                     min={field.min}
                     max={field.max}
                     step={field.step}
-                    className="w-full accent-primary-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    className="w-full accent-orange-600 h-1.5 bg-slate-200 rounded-full appearance-none cursor-pointer"
                   />
-                  <div className="flex justify-between items-center px-1">
-                    <span className="text-[10px] text-gray-400 font-mono">VALEUR</span>
-                    <span className="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-100">
-                      {selectedNode.data.config[field.name] || field.defaultValue}
-                    </span>
-                  </div>
                 </div>
               )}
 
-              {/* Boolean */}
+              {/* Boolean / Toggle */}
               {field.type === 'boolean' && (
-                <label className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-100 transition-all group/bool">
-                  <span className="text-sm font-medium text-gray-700 group-hover/bool:text-gray-900 transition-colors">Activer cette option</span>
-                  <div className="relative inline-flex items-center cursor-pointer">
+                <label className="flex items-center justify-between p-3 mt-1 bg-white border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors shadow-sm">
+                  <span className="text-sm font-medium text-slate-700">Activer</span>
+                  <div className="relative inline-flex items-center">
                     <input
                       type="checkbox"
                       checked={selectedNode.data.config[field.name] || false}
                       onChange={(e) => handleConfigChange(field.name, e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                    <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-600"></div>
                   </div>
                 </label>
               )}
 
               {field.description && (
-                <p className="text-[11px] text-gray-400 font-medium px-1 italic"> {field.description}</p>
+                <p className="text-xs text-slate-500 pt-1 leading-relaxed"> {field.description}</p>
               )}
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Node Info */}
-      <div className="p-4 border-t border-gray-100 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-        <div className="text-[11px] text-gray-500">
-          {/* <div className="flex items-center gap-2 font-bold mb-3 text-gray-400 uppercase tracking-widest">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-            Metadonnées
-          </div> */}
-          <div className="grid grid-cols-2 gap-2">
-            <div className="p-2 bg-gray-50 rounded-lg border border-gray-100">
-              <div className="text-[9px] font-bold text-gray-400 uppercase">Référence ID</div>
-              <div className="font-mono text-[10px] truncate">{selectedNode.id}</div>
-            </div>
-            <div className="p-2 bg-gray-50 rounded-lg border border-gray-100">
-              <div className="text-[9px] font-bold text-gray-400 uppercase">Architecture</div>
-              <div className="font-semibold text-gray-900 truncate">{template?.label}</div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
